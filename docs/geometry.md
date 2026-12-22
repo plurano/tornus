@@ -22,7 +22,8 @@ consumer.
 * `BrepEvaluator` holds both bounds against caller-supplied input:
   `MAX_GEOMETRY_ITERATIONS` stops a walk that would run past it, and
   `MAX_MESH_ELEMENTS` accepts the 500,000th element and refuses the
-  500,001st. A request that names no `STEP` source is refused before either.
+  500,001st. Only `evaluate` requires a `STEP` source. You can call
+  `mesh` independently with a configuration and an element count.
 * `MeshElementCount` is the meshing bound as a value, so a consumer that
   puts an element count on a wire carries the same bound as the planner.
 * `SolverAdmission` names three solvers and starts none. There is

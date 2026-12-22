@@ -6,7 +6,9 @@ SPDX-License-Identifier: EUPL-1.2
 # Tornus
 
 Check STEP paths, mesh sizes and solver inputs in Rust before starting a CAD job.
-Tornus returns a typed error when a request exceeds a limit.
+An oversized mesh returns an error. When evaluation reaches its iteration
+limit with faces left, it returns `Ok(EvaluationOutcome::StoppedAtIterationBound { .. })`.
+Match the outcome to check whether the walk finished.
 
 [Start with the geometry crate](geometry.md) or [explore the types](#at-a-glance).
 
@@ -40,8 +42,8 @@ flowchart TD
   classDef decide fill:#111a35,stroke:#8b5cf6,stroke-width:2px,color:#e2e8f0
 
   req["Caller request<br/>STEP source name, iterations,<br/>element count"]:::input
-  parse["StepPath::parse<br/>no source or bad name refused"]:::decide
-  eval["BrepEvaluator::evaluate<br/>past MAX_GEOMETRY_ITERATIONS<br/>is refused"]:::decide
+  parse["StepPath::parse<br/>validate the name"]:::decide
+  eval["BrepEvaluator::evaluate<br/>walk up to MAX_GEOMETRY_ITERATIONS"]:::decide
   mesh["BrepEvaluator::mesh<br/>past MAX_MESH_ELEMENTS<br/>is refused"]:::decide
   plan["MeshPlan<br/>MeshElementCount within bound"]:::step
   solver["SolverAdmission<br/>names three solvers,<br/>starts none"]:::step
@@ -51,15 +53,18 @@ flowchart TD
   req --> solver
   parse -->|accepted| eval
   parse -->|refused| err
-  eval -->|Completed| mesh
-  eval -->|refused| err
+  req --> mesh
+  req -->|missing source| eval
+  eval -->|all faces visited| done["Completed"]:::step
+  eval -->|faces left| stop["StoppedAtIterationBound"]:::step
+  eval -->|missing source| err
   mesh -->|accepted| plan
   mesh -->|refused| err
 ```
 
 | Type | Role |
 | :--- | :--- |
-| `BrepEvaluator` | Holds `MAX_GEOMETRY_ITERATIONS` and `MAX_MESH_ELEMENTS` against caller input, and refuses a request with no STEP source before either. |
+| `BrepEvaluator` | `evaluate` requires a STEP source. `mesh` checks the element count independently. |
 | `MeshElementCount` | Carries the meshing bound as a value, so an element count on a consumer's wire holds the same bound as the planner. |
 | `SolverAdmission` | Names three solvers and starts none; the crate has no dispatch method. |
 

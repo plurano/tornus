@@ -4,6 +4,9 @@
 """Verify the current main commit deploys and no run replaces another pending deploy."""
 
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -80,6 +83,8 @@ def concurrency_problems(text: str) -> list[str]:
     problems = []
     if workflow.get("group", "") != RUN_GROUP:
         problems.append(SHARED_GROUP)
+    elif workflow.get("cancel-in-progress") != "${{ github.event_name == 'pull_request' }}":
+        problems.append("only superseded pull request runs should be cancelled")
     if deploy.get("group") != DEPLOY_GROUP:
         problems.append(SPLIT_QUEUE)
     if deploy.get("queue") != "max":
@@ -195,6 +200,33 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertEqual(deploy_problems(self.text), [])
         self.assertEqual(push_problems(self.text), [])
         self.assertEqual(concurrency_problems(self.text), [])
+
+    def test_workflow_cancel_missing(self):
+        """Keep superseded pull request builds from consuming runners."""
+        changed = self.text.replace("  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n", "")
+        self.assertNotEqual(changed, self.text)
+        self.assertTrue(concurrency_problems(changed))
+
+    @unittest.skipUnless(shutil.which("bash"), "Pages runs on Bash")
+    def test_head_guard_outcomes(self):
+        """Exercise the actual Bash step with a stubbed remote and no external programs."""
+        run = next(step["run"] for step in deploy_steps(self.text) if step.get("id") == "head")
+        stub = """
+timeout() {
+    [[ "$*" == "60 git ls-remote https://github.com/example/project.git refs/heads/main" ]] || return 2
+    printf '%s' "$REMOTE"
+}
+"""
+        for remote, expected in (("abc", "true"), ("def", "false"), ("", None)):
+            with self.subTest(remote=remote), tempfile.TemporaryDirectory() as folder:
+                output = Path(folder) / "output"
+                output.touch()
+                env = {"REPO": "example/project", "SHA": "abc", "GITHUB_OUTPUT": str(output),
+                       "PATH": "", "REMOTE": remote + "\trefs/heads/main" if remote else ""}
+                result = subprocess.run([shutil.which("bash"), "-eo", "pipefail", "-c", stub + run],
+                                        env=env, cwd=folder, capture_output=True, timeout=5, check=False)
+                self.assertEqual(result.returncode, 1 if expected is None else 0, result.stderr)
+                self.assertEqual(output.read_text(), "" if expected is None else f"current={expected}\n")
 
     def test_shared_workflow_group(self):
         """A shared workflow concurrency group is rejected."""
