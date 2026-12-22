@@ -11,8 +11,7 @@
 site_name: Tornus
 site_url: https://plurano.github.io/tornus/
 site_description: >-
-  Geometric modelling kernel for CAD, written in Rust: a correct modelling
-  core checked against a public conformance corpus.
+  Check STEP paths, mesh sizes and solver inputs in Rust before starting a CAD job.
 site_author: Lusoris
 repo_url: https://github.com/plurano/tornus
 repo_name: plurano/tornus

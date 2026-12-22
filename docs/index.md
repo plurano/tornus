@@ -5,12 +5,10 @@ SPDX-License-Identifier: EUPL-1.2
 
 # Tornus
 
-Tornus is a geometric modelling kernel for CAD, written in Rust. Its goal is a
-correct modelling core, checked against a public conformance corpus; neither
-the core nor the corpus exists yet. What exists is the crate
-`tornus-geometry`: the bounded geometry and meshing limits and the solver
-slice of the Aegis OS crate `aegis-hephaestus` have moved here, and Aegis OS
-depends on this library instead.
+Check STEP paths, mesh sizes and solver inputs in Rust before starting a CAD job.
+Tornus returns a typed error when a request exceeds a limit.
+
+[Start with the geometry crate](geometry.md) or [explore the types](#at-a-glance).
 
 ## Name
 
