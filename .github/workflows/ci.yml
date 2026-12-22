@@ -11,7 +11,7 @@ name: CI
 env:
   # cargo-deny runs the licence allow-list of deny.toml. The digest is the one
   # its release page publishes for the Linux archive of this version.
-  CARGO_DENY_VERSION: "0.20.2"
+  CARGO_DENY_VERSION: "0.22.3"
   CARGO_DENY_SHA256_LINUX: "9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f"
   # cargo-mutants tests the tests: it changes the code a pull request
   # touches and expects a test to fail. The digest is the one its release
