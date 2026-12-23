@@ -26,6 +26,7 @@ audit:
 # guard among them).
 test: build
 	@python3 -B tools/check_reuse.py selftest
+	bash tools/test_pages_head.sh
 	python3 -B -m unittest discover -s tools -p 'test_*.py'
 
 build:

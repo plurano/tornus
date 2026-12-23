@@ -4,11 +4,9 @@
 """Verify the current main commit deploys and no run replaces another pending deploy."""
 
 import re
-import shutil
-import subprocess
-import tempfile
 import unittest
 from pathlib import Path
+from textwrap import dedent
 
 WORKFLOW = Path(__file__).resolve().parent.parent / ".github/workflows/pages.yml"
 SHARED_GROUP = "workflow concurrency must give every run outside a pull request a group of its own"
@@ -145,8 +143,10 @@ def deploy_problems(text: str) -> list[str]:
         if len(deploys) == 1 and heads[0] >= deploys[0]:
             problems.append("head step must precede deployment")
         run = steps[heads[0]].get("run", "")
-        if any(part not in run for part in ("timeout 60 git ls-remote", "current=true", "current=false")):
-            problems.append("head step must check the remote with a timeout and write both outcomes")
+        fixture = Path(__file__).with_name("test_pages_head.sh").read_text()
+        expected = fixture.split("# BEGIN guard\n", 1)[1].split("# END guard", 1)[0]
+        if steps[heads[0]].get("shell") != "bash" or dedent(run).strip() != expected.strip():
+            problems.append("head step must match the guard exercised by test_pages_head.sh")
     return problems
 
 
@@ -207,26 +207,15 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertNotEqual(changed, self.text)
         self.assertTrue(concurrency_problems(changed))
 
-    @unittest.skipUnless(shutil.which("bash"), "Pages runs on Bash")
-    def test_head_guard_outcomes(self):
-        """Exercise the actual Bash step with a stubbed remote and no external programs."""
-        run = next(step["run"] for step in deploy_steps(self.text) if step.get("id") == "head")
-        stub = """
-timeout() {
-    [[ "$*" == "60 git ls-remote https://github.com/example/project.git refs/heads/main" ]] || return 2
-    printf '%s' "$REMOTE"
-}
-"""
-        for remote, expected in (("abc", "true"), ("def", "false"), ("", None)):
-            with self.subTest(remote=remote), tempfile.TemporaryDirectory() as folder:
-                output = Path(folder) / "output"
-                output.touch()
-                env = {"REPO": "example/project", "SHA": "abc", "GITHUB_OUTPUT": str(output),
-                       "PATH": "", "REMOTE": remote + "\trefs/heads/main" if remote else ""}
-                result = subprocess.run([shutil.which("bash"), "-eo", "pipefail", "-c", stub + run],
-                                        env=env, cwd=folder, capture_output=True, timeout=5, check=False)
-                self.assertEqual(result.returncode, 1 if expected is None else 0, result.stderr)
-                self.assertEqual(output.read_text(), "" if expected is None else f"current={expected}\n")
+    def test_head_guard_mutations(self):
+        """Reject an inverted condition, a different branch and lost output."""
+        for old, new in (('"$head" == "$SHA"', '"$head" != "$SHA"'),
+                         ("refs/heads/main", "refs/heads/other"),
+                         (' >> "$GITHUB_OUTPUT"', "")):
+            with self.subTest(old=old):
+                changed = self.text.replace(old, new)
+                self.assertNotEqual(changed, self.text)
+                self.assertTrue(deploy_problems(changed))
 
     def test_shared_workflow_group(self):
         """A shared workflow concurrency group is rejected."""
