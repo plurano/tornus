@@ -8,12 +8,14 @@ SHA=abc
 GITHUB_OUTPUT=$(mktemp)
 trap 'rm -f "$GITHUB_OUTPUT"' EXIT
 
+# Return the fixture response only for the expected bounded main-branch lookup.
 timeout() {
     [[ "$*" == "60 git ls-remote https://github.com/example/project.git refs/heads/main" ]] || return 2
     [[ "$REMOTE" != error ]] || return 3
     printf '%s' "$REMOTE"
 }
 
+# Run the deployment guard against the stubbed remote and capture its decision.
 check_head() {
 # BEGIN guard
 remote=$(timeout 60 git ls-remote "https://github.com/${REPO}.git" refs/heads/main)
