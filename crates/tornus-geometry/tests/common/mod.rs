@@ -67,7 +67,8 @@ pub fn rust_sources(
     for _ in 0..WALK_BOUND {
         let Some(directory) = stack.pop() else { break };
         for entry in std::fs::read_dir(&directory)?.take(WALK_BOUND) {
-            let path = entry?.path();
+            let entry = entry?;
+            let path = entry.path();
             if path.is_dir() {
                 stack.push(path);
                 continue;
@@ -75,10 +76,7 @@ pub fn rust_sources(
             if path.extension().is_none_or(|ext| ext != "rs") {
                 continue;
             }
-            let name = path
-                .file_name()
-                .map(|raw| raw.to_string_lossy().into_owned())
-                .unwrap_or_default();
+            let name = entry.file_name().to_string_lossy().into_owned();
             out.push((name, std::fs::read_to_string(&path)?));
         }
     }

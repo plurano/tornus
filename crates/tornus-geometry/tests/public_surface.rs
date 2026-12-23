@@ -30,16 +30,13 @@
 //! This file excludes itself from the scanned test sources. A sweep that could
 //! read its own expectation list would pass by naming the names it checks.
 
-use std::path::{Path, PathBuf};
+mod common;
+
+use common::{Fallible, LINE_BOUND, rust_sources, source_root};
+use std::path::Path;
 
 /// This file's name, excluded from the scanned test sources.
 const SWEEP_FILE: &str = "public_surface.rs";
-
-/// Scalar bound on directories visited and entries read per directory.
-const WALK_BOUND: usize = 64;
-
-/// Scalar bound on the lines read from any one source file.
-const LINE_BOUND: usize = 4096;
 
 /// The smallest public surface the scanner may report before it is assumed to
 /// be reading nothing rather than finding nothing.
@@ -272,67 +269,25 @@ impl Scanner {
     }
 }
 
-/// Returns the `.rs` files under `root`, as (file name, body) pairs.
-///
-/// The walk is iterative and doubly bounded: at most [`WALK_BOUND`]
-/// directories and at most [`WALK_BOUND`] entries per directory.
-fn rust_sources(root: &Path) -> Vec<(String, String)> {
-    let mut out: Vec<(String, String)> = Vec::new();
-    let mut stack: Vec<PathBuf> = vec![root.to_path_buf()];
-    for _ in 0..WALK_BOUND {
-        let Some(directory) = stack.pop() else { break };
-        let Ok(entries) = std::fs::read_dir(&directory) else {
-            continue;
-        };
-        for entry in entries.flatten().take(WALK_BOUND) {
-            let path = entry.path();
-            if path.is_dir() {
-                stack.push(path);
-                continue;
-            }
-            if path.extension().is_none_or(|ext| ext != "rs") {
-                continue;
-            }
-            let name = path
-                .file_name()
-                .map(|raw| raw.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            out.push((name, std::fs::read_to_string(&path).unwrap_or_default()));
-        }
-    }
-    out
-}
-
 /// Returns the distinct names `reader` finds in the crate's `src/`.
-fn collected_names(reader: fn(&str) -> Option<String>) -> Vec<String> {
-    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+fn collected_names(files: &[(String, String)], reader: fn(&str) -> Option<String>) -> Vec<String> {
     let mut scanner = Scanner::new(reader);
-    for (_, body) in rust_sources(&src) {
-        scanner.file(&body);
+    for (_, body) in files {
+        scanner.file(body);
     }
     scanner.names.sort_unstable();
     scanner.names.dedup();
     scanner.names
 }
 
-/// Returns every public name the crate's `src/` declares.
-fn public_names() -> Vec<String> {
-    collected_names(declared_name)
-}
-
-/// Returns the public names a keyword-only sweep would have collected.
-fn keyword_only_names() -> Vec<String> {
-    collected_names(keyword_only_name)
-}
-
 /// Returns the code of every integration test but this one, comments removed.
 ///
 /// Comments are removed so that naming an item in a doc comment does not count
 /// as exercising it.
-fn test_sources() -> String {
+fn test_sources() -> Result<String, Box<dyn std::error::Error>> {
     let tests = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut out = String::new();
-    for (name, body) in rust_sources(&tests) {
+    for (name, body) in rust_sources(&tests)? {
         if name == SWEEP_FILE {
             continue;
         }
@@ -344,7 +299,7 @@ fn test_sources() -> String {
             out.push('\n');
         }
     }
-    out
+    Ok(out)
 }
 
 /// Returns `true` when `c` may appear inside a Rust identifier.
@@ -370,15 +325,15 @@ fn contains_identifier(text: &str, name: &str) -> bool {
 /// This is the sweep itself. A failure lists the items, so closing it is
 /// mechanical: give the item a triple, or delete the item.
 #[test]
-fn every_public_item_is_named_by_an_integration_test() {
-    let names = public_names();
+fn every_public_item_is_named_by_an_integration_test() -> Fallible {
+    let names = collected_names(&rust_sources(&source_root())?, declared_name);
     assert!(
         names.len() >= MINIMUM_SURFACE,
         "the scanner reported only {} public names, fewer than the {MINIMUM_SURFACE} \
          this crate is known to export; it is reading nothing, not finding nothing",
         names.len()
     );
-    let sources = test_sources();
+    let sources = test_sources()?;
     assert!(
         !sources.is_empty(),
         "no integration test source was read at all"
@@ -392,6 +347,7 @@ fn every_public_item_is_named_by_an_integration_test() {
         missing.is_empty(),
         "public items with no integration-test reference: {missing:?}"
     );
+    Ok(())
 }
 
 // --- Negative -------------------------------------------------------------
@@ -399,8 +355,8 @@ fn every_public_item_is_named_by_an_integration_test() {
 /// Negative: the scanner distinguishes public surface from private helpers,
 /// so the sweep cannot pass by collecting nothing or by collecting everything.
 #[test]
-fn the_scanner_reads_public_surface_and_not_private_helpers() {
-    let names = public_names();
+fn the_scanner_reads_public_surface_and_not_private_helpers() -> Fallible {
+    let names = collected_names(&rust_sources(&source_root())?, declared_name);
     for expected in [
         "BrepEvaluator",
         "SolverAdmission",
@@ -422,6 +378,7 @@ fn the_scanner_reads_public_surface_and_not_private_helpers() {
             "the scanner collected the private helper {private}"
         );
     }
+    Ok(())
 }
 
 /// Negative: a public struct field and a `pub static` are declarations, and
@@ -490,12 +447,13 @@ fn the_identifier_matcher_is_exact_at_both_ends() {
 /// The previous form of this test filtered the collected names by whether
 /// `pub {name}: u8,` reads as a declaration, which is true of every collected
 /// name while the arm exists. It therefore measured nothing and would have
-/// passed at any contribution, zero included. This form runs the same walk
+/// passed at any contribution, zero included. This form scans one snapshot
 /// twice, once with the arm and once without, and reads the difference.
 #[test]
-fn the_field_arm_carries_the_floor() {
-    let all = public_names();
-    let keyword_only = keyword_only_names();
+fn the_field_arm_carries_the_floor() -> Fallible {
+    let files = rust_sources(&source_root())?;
+    let all = collected_names(&files, declared_name);
+    let keyword_only = collected_names(&files, keyword_only_name);
     let contribution = all.len().saturating_sub(keyword_only.len());
     assert_eq!(
         contribution, FIELD_ARM_NAMES,
@@ -511,4 +469,11 @@ fn the_field_arm_carries_the_floor() {
          so dropping the arm would not fail the gate",
         keyword_only.len()
     );
+    Ok(())
+}
+
+/// A source read error must fail the sweep instead of yielding an empty set.
+#[test]
+fn the_source_walk_rejects_a_file_as_its_root() {
+    assert!(rust_sources(&source_root().join("lib.rs")).is_err());
 }
