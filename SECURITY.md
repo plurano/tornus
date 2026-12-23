@@ -6,6 +6,7 @@ Only the latest release and current default branch receive security updates.
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities privately to the maintainers rather
-than opening a public issue. Reports are investigated promptly under
-responsible disclosure guidelines.
+Use GitHub’s [Report a vulnerability](https://github.com/plurano/tornus/security/advisories/new)
+to contact the maintainers privately. Include the affected version, a minimal
+reproduction and the impact. Omit credentials and personal information.
+The maintainers investigate reports under responsible disclosure guidelines.

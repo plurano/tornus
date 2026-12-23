@@ -42,11 +42,12 @@ shapes a solid by turning it. It is pronounced TOR-noos.
 ## Why Tornus
 
 STEP paths, iteration counts and mesh sizes share one set of checks across
-applications. Each error identifies the rejected input.
+applications. A malformed path returns `IdError`. A walk that reaches its
+iteration limit returns `StoppedAtIterationBound` without starting another step.
 
 ## Get started
 
-Add the crate to `Cargo.toml` directly from Git.
+Use Rust 1.99.1 or later with edition 2024. Add the crate to `Cargo.toml` from Git.
 
 ```toml
 [dependencies]
@@ -81,7 +82,7 @@ flowchart LR
 - [Check STEP paths, tolerances and solver inputs](docs/geometry.md)
 - [See how the types fit together](docs/index.md#at-a-glance)
 - [Browse the documentation site](https://plurano.github.io/tornus/)
-- [Read the design decisions](docs/adr/README.md)
+- [Use the decision record template](docs/adr/README.md)
 
 ## Contribute
 
@@ -98,7 +99,7 @@ cargo test --locked
 Questions, ideas and defects go to
 [issues](https://github.com/plurano/tornus/issues), and security reports to
 a [private advisory](https://github.com/plurano/tornus/security/advisories/new),
-as [SECURITY.md](SECURITY.md) asks.
+as described in [SECURITY.md](SECURITY.md).
 
 The maintainer's work on the Plurano libraries can be sponsored on
 [GitHub Sponsors](https://github.com/sponsors/lusoris),

@@ -52,7 +52,7 @@ flowchart TD
   req --> parse
   req --> solver
   parse -->|accepted| eval
-  parse -->|refused| err
+  parse -->|refused| iderr["IdError"]:::step
   req --> mesh
   req -->|missing source| eval
   eval -->|all faces visited| done["Completed"]:::step

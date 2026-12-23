@@ -70,6 +70,9 @@ jobs:
       - name: Install the pinned documentation dependencies
         run: python -m pip install --disable-pip-version-check --require-hashes -r docs/requirements.txt
 
+      - name: Verify the publishing contract
+        run: python -B tools/pages_contract.py
+
       - name: Build the site in strict mode
         run: python -m mkdocs build --strict
 
@@ -95,7 +98,6 @@ jobs:
       group: pages-deploy
       queue: max
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:

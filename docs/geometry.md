@@ -59,24 +59,42 @@ enumeration, not a proof over every such identifier.
 Nothing here returns a verdict: the evaluation outcome has no
 `is_watertight`, because no kernel is linked that could say so.
 
+## Input limits
+
+- `StepPath::parse` accepts 1 to 128 bytes. Use ASCII letters, digits or
+  the characters `.`, `-`, `_`, `:`, `@` and `/`. The check does not open a file.
+- `Tolerance::new` accepts an integer from 1 to 1,000 micrometres, inclusive.
+- `SolverAdmission::admit` accepts the exact tags `OpenFOAM`, `CalculiX` and
+  `Elmer`. Other tags return `GeometryError::UnknownSolver`.
+
 ## Example
+
+Save this program as `src/main.rs` in a project that depends on
+`tornus-geometry`. Run it with `cargo run`.
 
 ```rust
 use tornus_geometry::{
-    BrepEvaluator, CadEngine, EvaluationOutcome, MAX_MESH_ELEMENTS, MeshConfig, StepPath,
+    BrepEvaluator, CadEngine, EvaluationOutcome, MAX_MESH_ELEMENTS, MeshConfig, SolverAdmission, StepPath,
     Tolerance,
 };
 
-let evaluator = BrepEvaluator::new(CadEngine::ExactNurbsBrep, Tolerance::SCAFFOLD);
-let source = StepPath::parse("/var/lib/geometry/bracket.step")?;
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let evaluator = BrepEvaluator::new(CadEngine::ExactNurbsBrep, Tolerance::new(100)?);
+    let source = StepPath::parse("/var/lib/geometry/bracket.step")?;
 
-let walked = evaluator.evaluate(Some(source), 120)?;
-assert_eq!(walked, EvaluationOutcome::Completed { iterations: 120 });
-assert!(evaluator.evaluate(None, 120).is_err());
+    let walked = evaluator.evaluate(Some(source), 120)?;
+    assert_eq!(walked, EvaluationOutcome::Completed { iterations: 120 });
+    assert!(evaluator.evaluate(None, 120).is_err());
 
-let config = MeshConfig::new(100, 2_000, true)?;
-let plan = evaluator.mesh(config, 120_000)?;
-assert_eq!(plan.elements.get(), 120_000);
-assert!(evaluator.mesh(config, MAX_MESH_ELEMENTS).is_ok());
-assert!(evaluator.mesh(config, MAX_MESH_ELEMENTS + 1).is_err());
+    let config = MeshConfig::new(100, 2_000, true)?;
+    let plan = evaluator.mesh(config, 120_000)?;
+    assert_eq!(plan.elements.get(), 120_000);
+    assert!(evaluator.mesh(config, MAX_MESH_ELEMENTS).is_ok());
+    assert!(evaluator.mesh(config, MAX_MESH_ELEMENTS + 1).is_err());
+
+    let mut solvers = SolverAdmission::new();
+    let solver = solvers.admit("Elmer")?;
+    assert_eq!(solver.tag(), "Elmer");
+    Ok(())
+}
 ```

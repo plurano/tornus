@@ -201,6 +201,18 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertEqual(push_problems(self.text), [])
         self.assertEqual(concurrency_problems(self.text), [])
 
+    def test_pages_contract_runs(self):
+        """Keep the contract check in the build even if the workflow drops the step."""
+        self.assertIn("        run: python -B tools/pages_contract.py\n", self.text[:self.head])
+
+    def test_geometry_program(self):
+        """The copyable Rust example needs a fallible entry point for its question marks."""
+        page = WORKFLOW.parents[2] / "docs/geometry.md"
+        programs = re.findall(r"^```rust\n(.*?)^```$", page.read_text(encoding="utf-8"), re.M | re.S)
+        self.assertEqual(len(programs), 1)
+        self.assertIn("fn main() -> Result<(), Box<dyn std::error::Error>> {", programs[0])
+        self.assertTrue(programs[0].rstrip().endswith("Ok(())\n}"))
+
     def test_workflow_cancel_missing(self):
         """Keep superseded pull request builds from consuming runners."""
         changed = self.text.replace("  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n", "")
