@@ -18,6 +18,16 @@ RUN_GROUP = "pages-${{ github.event_name == 'pull_request' && github.ref || gith
 DEPLOY_GROUP = "pages-deploy"
 # Problem message when the deploy job does not wait in the shared deploy group.
 SPLIT_QUEUE = "deploy job must wait in the one group pages-deploy"
+# The whole publishing-contract step: any key added to it breaks this text.
+CONTRACT_STEP = """
+      - name: Verify the publishing contract
+        run: python -B tools/pages_contract.py
+
+      - name: """
+SOFT_STEP = "publishing-contract step must be unconditional and blocking"
+# Keys of the build job; a job-level if or continue-on-error would cover every step.
+BUILD_KEYS = ["name", "runs-on", "timeout-minutes", "steps"]
+SOFT_JOB = "build job must be unconditional and blocking"
 
 
 class CheckError(Exception):
@@ -34,24 +44,24 @@ def scalar(value: str) -> str:
     return value.split(" #", 1)[0].strip()
 
 
-def deploy_job(text: str) -> list[str]:
-    """Find the deploy job beneath the top-level jobs mapping."""
-    in_jobs, in_deploy, found = False, False, False
+def job_lines(text: str, job: str) -> list[str]:
+    """Find one job's lines beneath the top-level jobs mapping."""
+    in_jobs, in_job, found = False, False, False
     lines = []
     for line in text.splitlines():
         if line and not line.startswith((" ", "#")):
-            if in_deploy:
+            if in_job:
                 break
             in_jobs = line.split("#", 1)[0].rstrip() == "jobs:"
         elif in_jobs and re.match(r"^  [^ #][^:]*:\s*(?:#.*)?$", line):
-            if in_deploy:
+            if in_job:
                 break
-            in_deploy = line.split(":", 1)[0].strip() == "deploy"
-            found = found or in_deploy
-        elif in_deploy:
+            in_job = line.split(":", 1)[0].strip() == job
+            found = found or in_job
+        elif in_job:
             lines.append(line)
     if not found:
-        raise CheckError("workflow has no deploy job")
+        raise CheckError(f"workflow has no {job} job")
     return lines
 
 
@@ -77,7 +87,7 @@ def mapping(lines: list[str], header: str) -> dict[str, str]:
 def concurrency_problems(text: str) -> list[str]:
     """Report concurrency that lets one run replace the pending deploy of another."""
     workflow = mapping(text.splitlines(), "concurrency:")
-    deploy = mapping(deploy_job(text), "    concurrency:")
+    deploy = mapping(job_lines(text, "deploy"), "    concurrency:")
     problems = []
     if workflow.get("group", "") != RUN_GROUP:
         problems.append(SHARED_GROUP)
@@ -116,7 +126,7 @@ def step_values(lines: list[str]) -> list[dict[str, str]]:
 
 def deploy_steps(text: str) -> list[dict[str, str]]:
     """Read the deploy job's ordered steps from workflow text."""
-    lines = deploy_job(text)
+    lines = job_lines(text, "deploy")
     for index, line in enumerate(lines):
         if re.match(r"^    steps:\s*(?:#.*)?$", line):
             following = lines[index + 1:]
@@ -147,6 +157,17 @@ def deploy_problems(text: str) -> list[str]:
         expected = fixture.split("# BEGIN guard\n", 1)[1].split("# END guard", 1)[0]
         if steps[heads[0]].get("shell") != "bash" or dedent(run).strip() != expected.strip():
             problems.append("head step must match the guard exercised by test_pages_head.sh")
+    return problems
+
+
+def contract_problems(text: str) -> list[str]:
+    """Report a publishing-contract step that can be skipped or can fail unnoticed."""
+    lines = job_lines(text, "build")
+    problems = []
+    if CONTRACT_STEP not in "\n".join(lines):
+        problems.append(SOFT_STEP)
+    if [match[1] for line in lines if (match := re.match(r"^    ([^ #][^:]*):", line))] != BUILD_KEYS:
+        problems.append(SOFT_JOB)
     return problems
 
 
@@ -200,15 +221,49 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertEqual(deploy_problems(self.text), [])
         self.assertEqual(push_problems(self.text), [])
         self.assertEqual(concurrency_problems(self.text), [])
+        self.assertEqual(contract_problems(self.text), [])
+
+    def assert_contract_problem(self, old, new, expected):
+        """Plant one change in the workflow and require the named contract problem."""
+        changed = self.text.replace(old, new, 1)
+        self.assertNotEqual(changed, self.text)
+        self.assertEqual(contract_problems(changed), [expected])
 
     def test_pages_contract_runs(self):
         """Keep the contract check in the build even if the workflow drops the step."""
-        self.assertIn("        run: python -B tools/pages_contract.py\n", self.text[:self.head])
+        self.assert_contract_problem("run: python -B tools/pages_contract.py", "run: true", SOFT_STEP)
+
+    def test_pages_contract_skipped(self):
+        """A condition on the contract step is rejected."""
+        self.assert_contract_problem("        run: python -B tools/pages_contract.py\n",
+                                     "        if: false\n        run: python -B tools/pages_contract.py\n",
+                                     SOFT_STEP)
+
+    def test_pages_contract_nonblocking(self):
+        """A contract step whose failure does not stop the build is rejected."""
+        self.assert_contract_problem("        run: python -B tools/pages_contract.py\n",
+                                     "        run: python -B tools/pages_contract.py\n"
+                                     "        continue-on-error: true\n",
+                                     SOFT_STEP)
+
+    def test_build_job_soft(self):
+        """A condition or a tolerated failure on the whole build job is rejected."""
+        for key in ("if: false", "continue-on-error: true"):
+            with self.subTest(key=key):
+                self.assert_contract_problem("  build:\n", "  build:\n    " + key + "\n", SOFT_JOB)
+
+    def test_readme_iteration_bound(self):
+        """A walk of exactly the bound completes, so only faces left over stop it."""
+        readme = " ".join((WORKFLOW.parents[2] / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn("A walk of exactly `MAX_GEOMETRY_ITERATIONS` faces returns `Completed`; "
+                      "`StoppedAtIterationBound` is returned only when faces remain at that limit.", readme)
 
     def test_geometry_program(self):
-        """The copyable Rust example needs a fallible entry point for its question marks."""
+        """The copyable Rust example is compiled as a doctest and needs a fallible entry point."""
+        crate = (WORKFLOW.parents[2] / "crates/tornus-geometry/src/lib.rs").read_text(encoding="utf-8")
+        self.assertIn('#[cfg(doctest)]\n#[doc = include_str!("../../../docs/geometry.md")]\n', crate)
         page = WORKFLOW.parents[2] / "docs/geometry.md"
-        programs = re.findall(r"^```rust\n(.*?)^```$", page.read_text(encoding="utf-8"), re.M | re.S)
+        programs = re.findall(r"^```rust\n(.*?)^```$", page.read_text(encoding="utf-8"), re.MULTILINE | re.DOTALL)
         self.assertEqual(len(programs), 1)
         self.assertIn("fn main() -> Result<(), Box<dyn std::error::Error>> {", programs[0])
         self.assertTrue(programs[0].rstrip().endswith("Ok(())\n}"))

@@ -11,6 +11,12 @@ import yaml
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/pages.yml"
 PUBLISH = "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'"
+DRAFT = "github.event.pull_request.draft == true"
+# The whole draft gate script, so no earlier exit can turn a skipped draft into a pass.
+DRAFT_STOP = """echo "::error title=$TITLE::$MESSAGE"
+echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
+exit 1
+"""
 
 
 class WorkflowLoader(yaml.BaseLoader):
@@ -22,6 +28,15 @@ class WorkflowLoader(yaml.BaseLoader):
         if len(result) != len(node.value):
             raise ValueError("duplicate workflow key")
         return result
+
+
+def load_workflow(text):
+    """Parse one workflow document; a repeated mapping key is refused."""
+    loader = WorkflowLoader(text)
+    try:
+        return loader.get_single_data()
+    finally:
+        loader.dispose()
 
 
 class PublishingContract(unittest.TestCase):
@@ -45,7 +60,9 @@ class PublishingContract(unittest.TestCase):
         self.check_deploy(jobs["deploy"])
 
     def check_build(self, steps):
-        """Require hash verification and strict rendering before upload."""
+        """Require the draft stop, hash verification and strict rendering before upload."""
+        self.assertEqual(steps[0].get("if"), DRAFT)
+        self.assertEqual(steps[0].get("run"), DRAFT_STOP)
         commands = [
             "python -m pip install --disable-pip-version-check --require-hashes -r docs/requirements.txt",
             "python -B tools/pages_contract.py",
@@ -75,7 +92,7 @@ class PublishingContract(unittest.TestCase):
     def test_publishing_contract(self):
         """Read the actual workflow before planting each regression independently."""
         text = WORKFLOW.read_text(encoding="utf-8")
-        self.check_workflow(yaml.load(text, Loader=WorkflowLoader))
+        self.check_workflow(load_workflow(text))
         changes = (
             ("SHA: ${{ github.sha }}", "SHA: ${{ github.event.before }}"),
             ("id: head", "id: head\n        if: false"),
@@ -89,6 +106,8 @@ class PublishingContract(unittest.TestCase):
             ("  pull_request:", "  pull_request_target:"),
             (" --strict", ""),
             (" --require-hashes", ""),
+            ("if: " + DRAFT, "if: false"),
+            ("          exit 1", "          exit 0"),
             ("        if: " + PUBLISH, ""),
             ("jobs:", "jobs:\n  extra: {}"),
             (re.search(r"actions/deploy-pages@[a-f0-9]{40}", text).group(), "actions/deploy-pages@v5"),
@@ -98,7 +117,12 @@ class PublishingContract(unittest.TestCase):
                 mutated = text.replace(before, after, 1)
                 self.assertNotEqual(mutated, text)
                 with self.assertRaises(AssertionError):
-                    self.check_workflow(yaml.load(mutated, Loader=WorkflowLoader))
+                    self.check_workflow(load_workflow(mutated))
+
+    def test_repeated_key_is_refused(self):
+        """Keep one value per key, so no assertion reads a value GitHub would not."""
+        with self.assertRaisesRegex(ValueError, "duplicate workflow key"):
+            load_workflow("jobs: {}\njobs: {}\n")
 
 
 if __name__ == "__main__":

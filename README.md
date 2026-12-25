@@ -42,8 +42,9 @@ shapes a solid by turning it. It is pronounced TOR-noos.
 ## Why Tornus
 
 STEP paths, iteration counts and mesh sizes share one set of checks across
-applications. A malformed path returns `IdError`. A walk that reaches its
-iteration limit returns `StoppedAtIterationBound` without starting another step.
+applications. A malformed path returns `IdError`. A walk of exactly
+`MAX_GEOMETRY_ITERATIONS` faces returns `Completed`; `StoppedAtIterationBound`
+is returned only when faces remain at that limit.
 
 ## Get started
 

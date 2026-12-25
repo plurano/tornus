@@ -93,7 +93,9 @@ jobs:
     # Deploys wait in first-in-first-out order and none replaces another, so a
     # run that reaches the queue late cannot cancel the pending run of the
     # current main commit; "Stop when main has moved on" then skips every run
-    # whose commit is no longer the head of main.
+    # whose commit is no longer the head of main. That step reads the head before
+    # Deploy submits: main can move in between, and the site then stays on the
+    # older commit until a run of the newer head publishes.
     concurrency:
       group: pages-deploy
       queue: max

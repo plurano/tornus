@@ -79,6 +79,11 @@
 //! # }
 //! ```
 
+// `cargo test` compiles and runs the Rust example on the documentation page.
+#[cfg(doctest)]
+#[doc = include_str!("../../../docs/geometry.md")]
+struct GeometryPage;
+
 pub mod encoding;
 pub mod error;
 pub mod geometry;
