@@ -13,8 +13,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   # Every push to main builds and deploys, whatever it touches. The deploy
-  # job publishes a run only while its commit is still the head of main, so
-  # with a path filter a later push that changes no page would stop the run
+  # job skips a run whose commit is no longer the head of main when it checks,
+  # so with a path filter a later push that changes no page would stop the run
   # of an earlier page change from deploying and start no run of its own.
   push:
     branches: [main]
