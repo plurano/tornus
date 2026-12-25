@@ -6,7 +6,22 @@
   "extends": [
     "github>plurano/horistes"
   ],
+  "pip-compile": {
+    "managerFilePatterns": [
+      "/^docs/requirements\\.txt$/"
+    ]
+  },
   "packageRules": [
+    {
+      "description": "The documentation-site lock moves only by re-running the uv pip compile command in its header (pip-compile manager); bumping one pin of it alone breaks the bounds of the others",
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchFileNames": [
+        "docs/requirements.txt"
+      ],
+      "enabled": false
+    },
     {
       "description": "praetor-managed files: praetorctl adopt ships their updates and praetorctl audit locks them byte for byte",
       "matchFileNames": [
