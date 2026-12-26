@@ -77,8 +77,7 @@ pub fn rust_sources(
             }
             let name = path
                 .file_name()
-                .map(|raw| raw.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_default(|raw| raw.to_string_lossy().into_owned());
             out.push((name, std::fs::read_to_string(&path)?));
         }
     }
