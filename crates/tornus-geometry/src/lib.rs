@@ -3,7 +3,7 @@
 
 //! `tornus-geometry`: the bounded geometry and meshing limits.
 //!
-//! *Tornus* is Latin for a turner's lathe (TOR-nus); this crate is the part
+//! *Tornus* is Latin for a turner's lathe (TOR-noos); this crate is the part
 //! of it that holds the limits before any tool turns.
 //!
 //! The code moved from the Aegis OS `aegis-hephaestus` crate (placement
@@ -18,7 +18,7 @@
 //! * [`BrepEvaluator`] holds both bounds against caller-supplied input:
 //!   [`MAX_GEOMETRY_ITERATIONS`] stops a walk that would run past it, and
 //!   [`MAX_MESH_ELEMENTS`] accepts the 500,000th element and refuses the
-//!   500,001st. A request that names no `STEP` source is refused before either.
+//!   500,001st. Only `evaluate` needs a `STEP` source. The `mesh` check runs independently.
 //! * [`MeshElementCount`] is the meshing bound as a value, so a consumer that
 //!   puts an element count on a wire carries the same bound as the planner.
 //! * [`SolverAdmission`] names three solvers and starts none. There is
@@ -78,6 +78,11 @@
 //! # Ok(())
 //! # }
 //! ```
+
+// `cargo test` compiles and runs the Rust example on the documentation page.
+#[cfg(doctest)]
+#[doc = include_str!("../../../docs/geometry.md")]
+struct GeometryPage;
 
 pub mod encoding;
 pub mod error;

@@ -49,6 +49,14 @@ jobs:
         with:
           persist-credentials: false
 
+      # The workflow tests under tools/, the Pages deploy guard among them;
+      # they need no crate, so they run before the Cargo check.
+      - name: Workflow tests
+        if: github.event.pull_request.draft != true
+        run: |
+          bash tools/test_pages_head.sh
+          python3 -B -m unittest discover -s tools -p 'test_*.py'
+
       # Hand edit until the engine's rust-systems template carries this guard
       # (praetor order engine-flavor-ci-no-manifest-guard-1723): with no root
       # Cargo.toml there is no crate to check, so the cargo steps are skipped
@@ -138,7 +146,7 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
       - name: Mutate the changed code
-        uses: plurano/horistes/actions/rust-mutation@22c7bd8011be8283cdfc6a0a2951d725bb147999  # 2026-12-12
+        uses: plurano/horistes/actions/rust-mutation@e429c986e0a0b9db975894f63936cb8e72fc2eed  # main
         with:
           base-sha: ${{ github.event.pull_request.base.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
