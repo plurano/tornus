@@ -48,7 +48,7 @@ is returned only when faces remain at that limit.
 
 ## Get started
 
-Use Rust 1.99.1 or later with edition 2024. Add the crate to `Cargo.toml` from Git.
+Use Rust 1.100.1 or later with edition 2024. Add the crate to `Cargo.toml` from Git.
 
 ```toml
 [dependencies]
