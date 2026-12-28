@@ -6,38 +6,26 @@ SPDX-License-Identifier: EUPL-1.2
 <!-- A centred header needs inline HTML, a banner image, indented headings and
      badge lines past 80 columns, so those five rules are off for this file.
      The prose below still wraps at 80. -->
+
+# Tornus
+
+Tornus checks CAD inputs in Rust before a mesher allocates memory.
+
+[![Version](https://img.shields.io/badge/version-0.1.0_(unreleased)-3b82f6?style=for-the-badge&labelColor=111a35)](https://github.com/plurano/tornus/blob/main/Cargo.toml)
+[![CI](https://img.shields.io/github/actions/workflow/status/plurano/tornus/ci.yml?branch=main&event=push&style=for-the-badge&labelColor=111a35&label=CI)](https://github.com/plurano/tornus/actions/workflows/ci.yml)
+[![Licence](https://img.shields.io/badge/Licence-EUPL--1.2-3b82f6?style=for-the-badge&labelColor=111a35)](#licence)
+
 <div align="center">
 
   <img src="docs/assets/tornus-readme-banner.svg" alt="Tornus: geometry checks for CAD in Rust" height="120" />
-
-  <!-- badge block: one group, fixed order -->
-  <!-- 1 release/version -->
-  [![Version](https://img.shields.io/badge/version-0.1.0_(unreleased)-3b82f6?style=for-the-badge&labelColor=111a35)](https://github.com/plurano/tornus/blob/main/Cargo.toml)
-  <!-- 2 CI/build -->
-  [![CI](https://img.shields.io/github/actions/workflow/status/plurano/tornus/ci.yml?branch=main&event=push&style=for-the-badge&labelColor=111a35&label=CI)](https://github.com/plurano/tornus/actions/workflows/ci.yml)
-  [![REUSE](https://img.shields.io/github/actions/workflow/status/plurano/tornus/reuse.yml?branch=main&event=push&style=for-the-badge&labelColor=111a35&label=REUSE)](https://github.com/plurano/tornus/actions/workflows/reuse.yml)
-  [![Documentation site](https://img.shields.io/github/actions/workflow/status/plurano/tornus/pages.yml?branch=main&event=push&style=for-the-badge&labelColor=111a35&label=Documentation%20site)](https://github.com/plurano/tornus/actions/workflows/pages.yml)
-  <!-- 4 standards -->
-  [![HISS-21](https://img.shields.io/badge/Standards-HISS--21-06b6d4?style=for-the-badge&logo=nasa&labelColor=111a35)](AGENTS.md)
-  [![Power of 10](https://img.shields.io/badge/NASA_JPL-Power_of_10-3b82f6?style=for-the-badge&logo=nasa&labelColor=111a35)](CONTRIBUTING.md)
-  [![Conventional Commits](https://img.shields.io/badge/Commits-Conventional-8b5cf6?style=for-the-badge&logo=conventionalcommits&logoColor=white&labelColor=111a35)](CONTRIBUTING.md)
-  <!-- 5 licence -->
-  [![Licence](https://img.shields.io/badge/Licence-EUPL--1.2-3b82f6?style=for-the-badge&labelColor=111a35)](#licence)
-  <!-- 6 support -->
-  [![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-8b5cf6?style=for-the-badge&logo=githubsponsors&logoColor=white&labelColor=111a35)](https://github.com/sponsors/lusoris)
-  [![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-8b5cf6?style=for-the-badge&logo=kofi&logoColor=white&labelColor=111a35)](https://ko-fi.com/lusoris)
-
-  **Check CAD inputs before starting a job**
 
 </div>
 
 A mesh of 500,000 elements fits. Ask for one more and `tornus-geometry`
 returns an error before your mesher needs to allocate memory.
 
-## Name
-
-*Tornus* is Latin for a lathe, the turner's wheel (from Greek *tornos*); a lathe
-shapes a solid by turning it. It is pronounced TOR-noos.
+[Explore the geometry crate](https://plurano.github.io/tornus/geometry/)
+for [Rust](https://www.rust-lang.org/).
 
 ## Why Tornus
 
@@ -119,7 +107,20 @@ Licensed under the European Union Public Licence 1.2
 ([LICENSES/EUPL-1.2.txt](LICENSES/EUPL-1.2.txt)). The repository follows the
 [REUSE](https://reuse.software) specification.
 
+## Name
+
+*Tornus* is Latin for a lathe, the turner's wheel (from Greek *tornos*); a lathe
+shapes a solid by turning it. It is pronounced TOR-noos.
+
 ## Standards and governance
+
+[![REUSE](https://img.shields.io/github/actions/workflow/status/plurano/tornus/reuse.yml?branch=main&event=push&style=for-the-badge&labelColor=111a35&label=REUSE)](https://github.com/plurano/tornus/actions/workflows/reuse.yml)
+[![Documentation site](https://img.shields.io/github/actions/workflow/status/plurano/tornus/pages.yml?branch=main&event=push&style=for-the-badge&labelColor=111a35&label=Documentation%20site)](https://github.com/plurano/tornus/actions/workflows/pages.yml)
+[![HISS-21](https://img.shields.io/badge/Standards-HISS--21-06b6d4?style=for-the-badge&logo=nasa&labelColor=111a35)](AGENTS.md)
+[![Power of 10](https://img.shields.io/badge/NASA_JPL-Power_of_10-3b82f6?style=for-the-badge&logo=nasa&labelColor=111a35)](CONTRIBUTING.md)
+[![Conventional Commits](https://img.shields.io/badge/Commits-Conventional-8b5cf6?style=for-the-badge&logo=conventionalcommits&logoColor=white&labelColor=111a35)](CONTRIBUTING.md)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-8b5cf6?style=for-the-badge&logo=githubsponsors&logoColor=white&labelColor=111a35)](https://github.com/sponsors/lusoris)
+[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-8b5cf6?style=for-the-badge&logo=kofi&logoColor=white&labelColor=111a35)](https://ko-fi.com/lusoris)
 
 This repository follows the High-Integrity Systems Standards (HISS-21) and the
 NASA/JPL Power of 10 rules; see [AGENTS.md](AGENTS.md) and
