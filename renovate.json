@@ -65,7 +65,7 @@
         "/^README\\.md$/"
       ],
       "matchStrings": [
-        "(?:^|\\n)\\[workspace\\.package\\][\\t ]*\\r?\\n(?:[^\\[\\r\\n]*\\r?\\n){0,32}?rust-version[\\t ]*=[\\t ]*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\"",
+        "(?:^|\\n)\\[workspace\\.package\\][\\t ]*\\r?\\n(?:(?:[^\\[\\r\\n][^\\r\\n]*)?\\r?\\n){0,32}?rust-version[\\t ]*=[\\t ]*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\"",
         "(?:^|\\n)Use Rust (?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+) or later"
       ],
       "depNameTemplate": "rust",
