@@ -88,7 +88,8 @@ cargo test --locked
 Questions, ideas and defects go to
 [issues](https://github.com/plurano/tornus/issues), and security reports to
 a [private advisory](https://github.com/plurano/tornus/security/advisories/new),
-as described in [SECURITY.md](SECURITY.md).
+as described in [SECURITY.md](SECURITY.md). To talk to people, join the
+community [Discord](https://discord.gg/xrNmh56vb7).
 
 The maintainer's work on the Plurano libraries can be sponsored on
 [GitHub Sponsors](https://github.com/sponsors/lusoris),
