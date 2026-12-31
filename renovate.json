@@ -58,14 +58,26 @@
   ],
   "customManagers": [
     {
-      "customType": "regex",
-      "description": "The declared minimum Rust version in Cargo.toml and in the README: the cargo manager does not read it, so without this only rust-toolchain.toml moves and the audit refuses main",
+      "customType": "jsonata",
+      "description": "The declared minimum Rust version in Cargo.toml, read from the parsed file: the cargo manager does not read it, so without this Cargo.toml stays behind the pinned toolchain and the audit refuses main",
+      "fileFormat": "toml",
       "managerFilePatterns": [
-        "/^Cargo\\.toml$/",
+        "/^Cargo\\.toml$/"
+      ],
+      "matchStrings": [
+        "workspace.package.{\"currentValue\": `rust-version`}"
+      ],
+      "depNameTemplate": "rust",
+      "datasourceTemplate": "rust-version",
+      "versioningTemplate": "rust-release-channel"
+    },
+    {
+      "customType": "regex",
+      "description": "The same minimum Rust version in the README",
+      "managerFilePatterns": [
         "/^README\\.md$/"
       ],
       "matchStrings": [
-        "(?:^|\\n)[\\t ]*\\[workspace\\.package\\][\\t ]*(?:#[^\\r\\n]*)?\\r?\\n(?:[\\t ]*(?:[^\\[\\s][^\\r\\n]*)?\\r?\\n)*?[\\t ]*rust-version[\\t ]*=[\\t ]*[\"'](?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)[\"']",
         "(?:^|\\n)Use Rust (?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+) or later"
       ],
       "depNameTemplate": "rust",
