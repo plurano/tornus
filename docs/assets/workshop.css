@@ -1,0 +1,14 @@
+/* SPDX-FileCopyrightText: 2026 Lusoris <lusoris@pm.me>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+[data-md-color-scheme] {
+  --md-primary-fg-color: #2a1a12;
+  --md-primary-bg-color: #fff8eb;
+  --md-typeset-a-color: #90451c;
+  --md-accent-fg-color: #71320f;
+}
+[data-md-color-scheme="slate"] {
+  --md-typeset-a-color: #ffbf83;
+  --md-accent-fg-color: #ffe2b5;
+}
+.md-typeset picture img { display: block; height: auto; }
