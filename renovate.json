@@ -14,6 +14,16 @@
   },
   "packageRules": [
     {
+      "description": "Rust release: the channel in rust-toolchain.toml and the rust-version in Cargo.toml move in one pull request, because the audit refuses a declared minimum that differs from the pinned toolchain",
+      "matchDatasources": [
+        "rust-version"
+      ],
+      "matchPackageNames": [
+        "rust"
+      ],
+      "groupName": "rust"
+    },
+    {
       "description": "The documentation-site lock moves only by re-running the uv pip compile command in its header (pip-compile manager); bumping one pin of it alone breaks the bounds of the others",
       "matchManagers": [
         "pip_requirements"
@@ -47,6 +57,33 @@
     }
   ],
   "customManagers": [
+    {
+      "customType": "jsonata",
+      "description": "The declared minimum Rust version in Cargo.toml, read from the parsed file: the cargo manager does not read it, so without this Cargo.toml stays behind the pinned toolchain and the audit refuses main",
+      "fileFormat": "toml",
+      "managerFilePatterns": [
+        "/^Cargo\\.toml$/"
+      ],
+      "matchStrings": [
+        "workspace.package.{\"currentValue\": `rust-version`}"
+      ],
+      "depNameTemplate": "rust",
+      "datasourceTemplate": "rust-version",
+      "versioningTemplate": "rust-release-channel"
+    },
+    {
+      "customType": "regex",
+      "description": "The same minimum Rust version in the README",
+      "managerFilePatterns": [
+        "/^README\\.md$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\n)Use Rust (?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+) or later"
+      ],
+      "depNameTemplate": "rust",
+      "datasourceTemplate": "rust-version",
+      "versioningTemplate": "rust-release-channel"
+    },
     {
       "currentValueTemplate": "main",
       "customType": "regex",
