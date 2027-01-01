@@ -157,6 +157,7 @@ class PublishingContract(unittest.TestCase):
         self.assertNotIn("--md-", css, "unexpected palette override")
 
     def test_drawer_rejects_inactive_or_replaced_colors(self):
+        """Reject indigo and commented declarations while allowing uppercase hex."""
         css = (WORKFLOW.parents[2] / "docs/assets/workshop.css").read_text()
         for color in ("#20130d", "#69402a", "#71320f1a", "#ffe2b51a"):
             with self.subTest(color=color):
