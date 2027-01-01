@@ -3,12 +3,16 @@
  */
 [data-md-color-scheme] {
   --md-primary-fg-color: #2a1a12;
+  --md-primary-fg-color--dark: #20130d;
+  --md-primary-fg-color--light: #69402a;
   --md-primary-bg-color: #fff8eb;
   --md-typeset-a-color: #90451c;
   --md-accent-fg-color: #71320f;
+  --md-accent-fg-color--transparent: #71320f1a;
 }
 [data-md-color-scheme="slate"] {
   --md-typeset-a-color: #ffbf83;
   --md-accent-fg-color: #ffe2b5;
+  --md-accent-fg-color--transparent: #ffe2b51a;
 }
 .md-typeset picture img { display: block; height: auto; }

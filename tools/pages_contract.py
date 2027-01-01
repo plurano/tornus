@@ -119,6 +119,18 @@ class PublishingContract(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     self.check_workflow(load_workflow(mutated))
 
+    def test_drawer_uses_the_workshop_palette(self):
+        """Keep Material's default indigo out of the mobile drawer in both schemes."""
+        root = WORKFLOW.parents[2]
+        config = load_workflow((root / "mkdocs.yml").read_text())
+        self.assertIn("assets/workshop.css", config["extra_css"])
+        css = (root / "docs/assets/workshop.css").read_text()
+        common = re.search(r"\[data-md-color-scheme\]\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(common)
+        for token in ("primary-fg-color--dark", "primary-fg-color--light", "accent-fg-color--transparent"):
+            with self.subTest(token=token):
+                self.assertRegex(common.group(1), rf"--md-{token}:\s*#[0-9a-f]{{6}}(?:[0-9a-f]{{2}})?;")
+
     def test_repeated_key_is_refused(self):
         """Keep one value per key, so no assertion reads a value GitHub would not."""
         with self.assertRaisesRegex(ValueError, "duplicate workflow key"):

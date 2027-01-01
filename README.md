@@ -116,11 +116,11 @@ shapes a solid by turning it. It is pronounced TOR-noos.
 
 [![REUSE](https://img.shields.io/github/actions/workflow/status/plurano/tornus/reuse.yml?branch=main&event=push&style=for-the-badge&labelColor=2a1a12&label=REUSE)](https://github.com/plurano/tornus/actions/workflows/reuse.yml)
 [![Documentation site](https://img.shields.io/github/actions/workflow/status/plurano/tornus/pages.yml?branch=main&event=push&style=for-the-badge&labelColor=2a1a12&label=Documentation%20site)](https://github.com/plurano/tornus/actions/workflows/pages.yml)
-[![HISS-21](https://img.shields.io/badge/Standards-HISS--21-06b6d4?style=for-the-badge&logo=nasa&labelColor=2a1a12)](AGENTS.md)
+[![HISS-21](https://img.shields.io/badge/Standards-HISS--21-71401e?style=for-the-badge&logo=nasa&labelColor=2a1a12)](AGENTS.md)
 [![Power of 10](https://img.shields.io/badge/NASA_JPL-Power_of_10-9a5428?style=for-the-badge&logo=nasa&labelColor=2a1a12)](CONTRIBUTING.md)
-[![Conventional Commits](https://img.shields.io/badge/Commits-Conventional-8b5cf6?style=for-the-badge&logo=conventionalcommits&logoColor=white&labelColor=2a1a12)](CONTRIBUTING.md)
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-8b5cf6?style=for-the-badge&logo=githubsponsors&logoColor=white&labelColor=2a1a12)](https://github.com/sponsors/lusoris)
-[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-8b5cf6?style=for-the-badge&logo=kofi&logoColor=white&labelColor=2a1a12)](https://ko-fi.com/lusoris)
+[![Conventional Commits](https://img.shields.io/badge/Commits-Conventional-71401e?style=for-the-badge&logo=conventionalcommits&logoColor=white&labelColor=2a1a12)](CONTRIBUTING.md)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-71401e?style=for-the-badge&logo=githubsponsors&logoColor=white&labelColor=2a1a12)](https://github.com/sponsors/lusoris)
+[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-71401e?style=for-the-badge&logo=kofi&logoColor=white&labelColor=2a1a12)](https://ko-fi.com/lusoris)
 
 This repository follows the High-Integrity Systems Standards (HISS-21) and the
 NASA/JPL Power of 10 rules; see [AGENTS.md](AGENTS.md) and
