@@ -119,6 +119,58 @@ class PublishingContract(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     self.check_workflow(load_workflow(mutated))
 
+    def test_drawer_uses_the_workshop_palette(self):
+        """Keep Material's default indigo out of the mobile drawer in both schemes."""
+        root = WORKFLOW.parents[2]
+        config = load_workflow((root / "mkdocs.yml").read_text())
+        self.assertIn("assets/workshop.css", config["extra_css"])
+        css = (root / "docs/assets/workshop.css").read_text()
+        self.check_palette(css)
+
+    def check_palette(self, css):
+        """Compare active declarations in the two flat workshop rules."""
+        common = {
+            "primary-fg-color": "#2a1a12",
+            "primary-fg-color--dark": "#20130d",
+            "primary-fg-color--light": "#69402a",
+            "primary-bg-color": "#fff8eb",
+            "typeset-a-color": "#90451c",
+            "accent-fg-color": "#71320f",
+            "accent-fg-color--transparent": "#71320f1a",
+        }
+        slate = {
+            "typeset-a-color": "#ffbf83",
+            "accent-fg-color": "#ffe2b5",
+            "accent-fg-color--transparent": "#ffe2b51a",
+        }
+        css = re.sub(r"/\*.*?\*/", " ", css, flags=re.S)
+        for selector, expected in (("[data-md-color-scheme]", common), ('[data-md-color-scheme="slate"]', slate)):
+            rule = re.match(r"\s*" + re.escape(selector) + r"\s*\{([^{}]*)\}", css)
+            self.assertIsNotNone(rule, selector)
+            declarations = []
+            for assignment in rule[1].split(";"):
+                if assignment.strip():
+                    key, _, value = assignment.partition(":")
+                    declarations.append((key.strip(), value.strip().lower()))
+            self.assertCountEqual(declarations, [("--md-" + k, v) for k, v in expected.items()])
+            css = css[rule.end():]
+        self.assertNotIn("--md-", css, "unexpected palette override")
+
+    def test_drawer_rejects_inactive_or_replaced_colors(self):
+        """Reject indigo and commented declarations while allowing uppercase hex."""
+        css = (WORKFLOW.parents[2] / "docs/assets/workshop.css").read_text()
+        for color in ("#20130d", "#69402a", "#71320f1a", "#ffe2b51a"):
+            with self.subTest(color=color):
+                self.assertIn(color, css.lower())
+                changed = re.sub(color, "#3f51b5", css, flags=re.I)
+                with self.assertRaises(AssertionError):
+                    self.check_palette(changed)
+        line = "--md-primary-fg-color--dark: #20130d;"
+        self.assertIn(line, css.lower())
+        with self.assertRaises(AssertionError):
+            self.check_palette(re.sub(line, f"/* {line} */", css, flags=re.I))
+        self.check_palette(re.sub(r"#[a-fA-F0-9]+", lambda m: m[0].upper(), css))
+
     def test_repeated_key_is_refused(self):
         """Keep one value per key, so no assertion reads a value GitHub would not."""
         with self.assertRaisesRegex(ValueError, "duplicate workflow key"):

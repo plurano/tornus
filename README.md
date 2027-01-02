@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Lusoris <lusoris@pm.me>
 SPDX-License-Identifier: EUPL-1.2
 -->
 <!-- markdownlint-disable MD013 MD023 MD033 MD036 MD041 -->
-<!-- A centred header needs inline HTML, a banner image, indented headings and
+<!-- The responsive header needs inline HTML, a banner image and
      badge lines past 80 columns, so those five rules are off for this file.
      The prose below still wraps at 80. -->
 
@@ -11,15 +11,14 @@ SPDX-License-Identifier: EUPL-1.2
 
 Tornus checks CAD inputs in Rust before a mesher allocates memory.
 
-[![Version](https://img.shields.io/badge/version-0.1.0_(unreleased)-3b82f6?style=for-the-badge&labelColor=111a35)](https://github.com/plurano/tornus/blob/main/Cargo.toml)
-[![CI](https://img.shields.io/github/actions/workflow/status/plurano/tornus/ci.yml?branch=main&event=push&style=for-the-badge&labelColor=111a35&label=CI)](https://github.com/plurano/tornus/actions/workflows/ci.yml)
-[![Licence](https://img.shields.io/badge/Licence-EUPL--1.2-3b82f6?style=for-the-badge&labelColor=111a35)](#licence)
+[![Version](https://img.shields.io/badge/version-0.1.0_(unreleased)-9a5428?style=for-the-badge&labelColor=2a1a12)](https://github.com/plurano/tornus/blob/main/Cargo.toml)
+[![CI](https://img.shields.io/github/actions/workflow/status/plurano/tornus/ci.yml?branch=main&event=push&style=for-the-badge&labelColor=2a1a12&label=CI)](https://github.com/plurano/tornus/actions/workflows/ci.yml)
+[![Licence](https://img.shields.io/badge/Licence-EUPL--1.2-9a5428?style=for-the-badge&labelColor=2a1a12)](#licence)
 
-<div align="center">
-
-  <img src="docs/assets/tornus-readme-banner.svg" alt="Tornus: geometry checks for CAD in Rust" height="120" />
-
-</div>
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/assets/readme-phone.png">
+  <img src="docs/assets/readme.png" alt="Tornus, a workshop lathe turning a solid beside a set of calipers" width="100%">
+</picture>
 
 A mesh of 500,000 elements fits. Ask for one more and `tornus-geometry`
 returns an error before your mesher needs to allocate memory.
@@ -59,7 +58,7 @@ fn main() {
 ## At a glance
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif', 'fontSize': '15px', 'primaryColor': '#111a35', 'primaryTextColor': '#e2e8f0', 'primaryBorderColor': '#3b82f6', 'lineColor': '#3b82f6', 'edgeLabelBackground': '#111a35', 'tertiaryColor': '#0b1020'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif', 'fontSize': '15px', 'primaryColor': '#2a1a12', 'primaryTextColor': '#e2e8f0', 'primaryBorderColor': '#9a5428', 'lineColor': '#9a5428', 'edgeLabelBackground': '#2a1a12', 'tertiaryColor': '#0b1020'}}}%%
 flowchart LR
   count["Element count"] --> check{"Within limit?"}
   check -->|Yes| accepted["MeshElementCount"]
@@ -115,13 +114,13 @@ shapes a solid by turning it. It is pronounced TOR-noos.
 
 ## Standards and governance
 
-[![REUSE](https://img.shields.io/github/actions/workflow/status/plurano/tornus/reuse.yml?branch=main&event=push&style=for-the-badge&labelColor=111a35&label=REUSE)](https://github.com/plurano/tornus/actions/workflows/reuse.yml)
-[![Documentation site](https://img.shields.io/github/actions/workflow/status/plurano/tornus/pages.yml?branch=main&event=push&style=for-the-badge&labelColor=111a35&label=Documentation%20site)](https://github.com/plurano/tornus/actions/workflows/pages.yml)
-[![HISS-21](https://img.shields.io/badge/Standards-HISS--21-06b6d4?style=for-the-badge&logo=nasa&labelColor=111a35)](AGENTS.md)
-[![Power of 10](https://img.shields.io/badge/NASA_JPL-Power_of_10-3b82f6?style=for-the-badge&logo=nasa&labelColor=111a35)](CONTRIBUTING.md)
-[![Conventional Commits](https://img.shields.io/badge/Commits-Conventional-8b5cf6?style=for-the-badge&logo=conventionalcommits&logoColor=white&labelColor=111a35)](CONTRIBUTING.md)
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-8b5cf6?style=for-the-badge&logo=githubsponsors&logoColor=white&labelColor=111a35)](https://github.com/sponsors/lusoris)
-[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-8b5cf6?style=for-the-badge&logo=kofi&logoColor=white&labelColor=111a35)](https://ko-fi.com/lusoris)
+[![REUSE](https://img.shields.io/github/actions/workflow/status/plurano/tornus/reuse.yml?branch=main&event=push&style=for-the-badge&labelColor=2a1a12&label=REUSE)](https://github.com/plurano/tornus/actions/workflows/reuse.yml)
+[![Documentation site](https://img.shields.io/github/actions/workflow/status/plurano/tornus/pages.yml?branch=main&event=push&style=for-the-badge&labelColor=2a1a12&label=Documentation%20site)](https://github.com/plurano/tornus/actions/workflows/pages.yml)
+[![HISS-21](https://img.shields.io/badge/Standards-HISS--21-71401e?style=for-the-badge&logo=nasa&labelColor=2a1a12)](AGENTS.md)
+[![Power of 10](https://img.shields.io/badge/NASA_JPL-Power_of_10-9a5428?style=for-the-badge&logo=nasa&labelColor=2a1a12)](CONTRIBUTING.md)
+[![Conventional Commits](https://img.shields.io/badge/Commits-Conventional-71401e?style=for-the-badge&logo=conventionalcommits&logoColor=white&labelColor=2a1a12)](CONTRIBUTING.md)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-71401e?style=for-the-badge&logo=githubsponsors&logoColor=white&labelColor=2a1a12)](https://github.com/sponsors/lusoris)
+[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-71401e?style=for-the-badge&logo=kofi&logoColor=white&labelColor=2a1a12)](https://ko-fi.com/lusoris)
 
 This repository follows the High-Integrity Systems Standards (HISS-21) and the
 NASA/JPL Power of 10 rules; see [AGENTS.md](AGENTS.md) and

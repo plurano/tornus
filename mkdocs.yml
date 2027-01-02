@@ -37,20 +37,19 @@ theme:
   language: en
   palette:
     - scheme: slate
-      primary: indigo
-      accent: cyan
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
     - scheme: default
-      primary: indigo
-      accent: cyan
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
   features:
     - navigation.instant
-    - navigation.tracking
     - navigation.sections
     - navigation.top
     - search.suggest
@@ -58,6 +57,9 @@ theme:
     - content.action.edit
     - content.code.copy
     - toc.follow
+
+extra_css:
+  - assets/workshop.css
 
 plugins:
   - search

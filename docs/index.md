@@ -6,11 +6,19 @@ SPDX-License-Identifier: EUPL-1.2
 # Tornus
 
 Check STEP paths, mesh sizes and solver inputs in Rust before starting a CAD job.
+
+[Start with the geometry crate](geometry.md) or [explore the types](#at-a-glance).
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme-phone.png">
+  <img src="assets/site-hero.png" alt="A lathe turns a solid in the Tornus workshop" width="100%">
+</picture>
+
+## What happens at a limit?
+
 An oversized mesh returns an error. When evaluation reaches its iteration
 limit with faces left, it returns `Ok(EvaluationOutcome::StoppedAtIterationBound { .. })`.
 Match the outcome to check whether the walk finished.
-
-[Start with the geometry crate](geometry.md) or [explore the types](#at-a-glance).
 
 ## Name
 
@@ -82,3 +90,5 @@ and opens no file.
 
 Install steps are in the
 [repository README](https://github.com/plurano/tornus#get-started).
+
+The workshop illustrations come from the [Lineamentum Tornus kit](https://github.com/plurano/lineamentum/blob/63073c1/tools/look/projects/tornus.py).
